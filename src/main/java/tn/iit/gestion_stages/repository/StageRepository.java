@@ -12,4 +12,5 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
     List<Stage> findByEntrepriseId(Long entrepriseId);
 
     List<Stage> findByStagiaireEncadrantId(Long encadrantId);
+    long countByAvancement(int avancement);
 }
