@@ -95,4 +95,26 @@ public class StageServiceImpl implements StageService {
             throw new RegleMetierException("La date de fin doit être après la date de début");
         }
     }
+@Override
+public long compterStages() {
+    return stageRepository.count();
+}
+
+@Override
+public long compterStagesTermines() {
+    return stageRepository.countByAvancement(100);
+}
+
+@Override
+public double calculerAvancementMoyen() {
+    List<Stage> stages = stageRepository.findAll();
+    if (stages.isEmpty()) {
+        return 0;
+    }
+    int somme = 0;
+    for (Stage stage : stages) {
+        somme = somme + stage.getAvancement();
+    }
+    return (double) somme / stages.size();
+}
 }

@@ -15,4 +15,7 @@ public interface StageService {
 
     Stage modifier(Long id, Stage nouvellesInfos);
     Stage declarerAvancement(Long stagiaireId, int pourcentage);
+    long compterStages();
+    long compterStagesTermines();
+    double calculerAvancementMoyen();
 }
