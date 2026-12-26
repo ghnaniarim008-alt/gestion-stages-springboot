@@ -6,4 +6,5 @@ import tn.iit.gestion_stages.entity.Encadrant;
 public interface EncadrantRepository extends JpaRepository<Encadrant, Long> {
 
     boolean existsByEmail(String email);
+    boolean existsByEmailAndIdNot(String email, Long id);
 }
