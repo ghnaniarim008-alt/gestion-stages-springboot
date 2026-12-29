@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Suivi du stage</title>
+</head>
+<body>
+<main>
+    <h1 th:text="${stage.sujet}"></h1>
+    <p>
+        <span th:text="|${stage.stagiaire.prenom} ${stage.stagiaire.nom}, ${stage.entreprise.nom}|"></span><br>
+        Avancement : <strong th:text="|${stage.avancement} %|"></strong>
+    </p>
+
+    <h2>Étapes</h2>
+    <p th:if="${#lists.isEmpty(etapes)}">Aucune étape</p>
+    <table th:unless="${#lists.isEmpty(etapes)}">
+        <tr>
+            <th>Étape</th>
+            <th>Date limite</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="x : ${etapes}">
+            <td th:text="${x.titre}"></td>
+            <td th:text="${#temporals.format(x.dateLimite, 'dd/MM/yyyy')}"></td>
+            <td th:text="${x.statut.name() == 'VALIDEE'} ? 'Validée' : 'En cours'"></td>
+            <td>
+                <form th:if="${x.statut.name() == 'EN_COURS'}" method="post"
+                      th:action="@{/espace-encadrant/{e}/stages/{s}/etapes/{x}/valider(e=${encadrantId}, s=${stage.id}, x=${x.id})}">
+                    <button type="submit">Valider</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <form th:action="@{/espace-encadrant/{e}/stages/{s}/etapes(e=${encadrantId}, s=${stage.id})}" th:object="${etapeForm}" method="post">
+        <p>
+            <label for="titre">Titre de la nouvelle étape</label>
+            <input type="text" th:field="*{titre}" maxlength="255">
+            <span class="erreur" th:errors="*{titre}"></span>
+        </p>
+        <p>
+            <label for="dateLimite">Date limite</label>
+            <input type="date" th:field="*{dateLimite}">
+            <span class="erreur" th:errors="*{dateLimite}"></span>
+        </p>
+        <button type="submit">Ajouter l'étape</button>
+    </form>
+
+    <h2>Réunions</h2>
+    <p th:if="${#lists.isEmpty(reunions)}">Aucune réunion</p>
+    <table th:unless="${#lists.isEmpty(reunions)}">
+        <tr>
+            <th>Date</th>
+            <th>Lieu</th>
+            <th>Compte rendu</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="x : ${reunions}">
+            <td th:text="${#temporals.format(x.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${x.lieu}"></td>
+            <td th:text="${x.compteRendu}"></td>
+            <td>
+                <a th:href="@{/espace-encadrant/{e}/stages/{s}/reunions/{x}/modifier(e=${encadrantId}, s=${stage.id}, x=${x.id})}">Modifier</a>
+                <form method="post" onsubmit="return confirm('Supprimer cette réunion ?')"
+                      th:action="@{/espace-encadrant/{e}/stages/{s}/reunions/{x}/supprimer(e=${encadrantId}, s=${stage.id}, x=${x.id})}">
+                    <button class="danger" type="submit">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <form th:action="@{/espace-encadrant/{e}/stages/{s}/reunions(e=${encadrantId}, s=${stage.id})}" th:object="${reunionForm}" method="post">
+        <p>
+            <label for="dateHeure">Date et heure</label>
+            <input type="datetime-local" th:field="*{dateHeure}">
+            <span class="erreur" th:errors="*{dateHeure}"></span>
+        </p>
+        <p>
+            <label for="lieu">Lieu</label>
+            <input type="text" th:field="*{lieu}" maxlength="255">
+            <span class="erreur" th:errors="*{lieu}"></span>
+        </p>
+        <p>
+            <label for="compteRendu">Compte rendu</label>
+            <textarea th:field="*{compteRendu}" rows="3" maxlength="2000"></textarea>
+            <span class="erreur" th:errors="*{compteRendu}"></span>
+        </p>
+        <button type="submit">Planifier la réunion</button>
+    </form>
+
+    <h2>Observations et recommandations</h2>
+    <p th:if="${#lists.isEmpty(observations)}">Aucune observation</p>
+    <table th:unless="${#lists.isEmpty(observations)}">
+        <tr>
+            <th>Date</th>
+            <th>Observation</th>
+            <th>Recommandation</th>
+        </tr>
+        <tr th:each="x : ${observations}">
+            <td th:text="${#temporals.format(x.date, 'dd/MM/yyyy')}"></td>
+            <td th:text="${x.texte}"></td>
+            <td th:text="${x.recommandation}"></td>
+        </tr>
+    </table>
+
+    <form th:action="@{/espace-encadrant/{e}/stages/{s}/observations(e=${encadrantId}, s=${stage.id})}" th:object="${observationForm}" method="post">
+        <p>
+            <label for="texte">Observation</label>
+            <textarea th:field="*{texte}" rows="3" maxlength="2000"></textarea>
+            <span class="erreur" th:errors="*{texte}"></span>
+        </p>
+        <p>
+            <label for="recommandation">Recommandation</label>
+            <textarea th:field="*{recommandation}" rows="3" maxlength="2000"></textarea>
+            <span class="erreur" th:errors="*{recommandation}"></span>
+        </p>
+        <button type="submit">Ajouter l'observation</button>
+    </form>
+
+    <h2>Livrables déposés</h2>
+    <p th:if="${#lists.isEmpty(livrables)}">Aucun livrable</p>
+    <table th:unless="${#lists.isEmpty(livrables)}">
+        <tr>
+            <th>Titre</th>
+            <th>Lien</th>
+            <th>Déposé le</th>
+        </tr>
+        <tr th:each="x : ${livrables}">
+            <td th:text="${x.titre}"></td>
+            <td><a th:href="${x.lien}" th:text="${x.lien}" target="_blank" rel="noopener"></a></td>
+            <td th:text="${#temporals.format(x.dateDepot, 'dd/MM/yyyy')}"></td>
+        </tr>
+    </table>
+
+    <p><a th:href="@{/espace-encadrant/{e}(e=${encadrantId})}">Retour à mes stages</a></p>
+</main>
+</body>
+</html>
