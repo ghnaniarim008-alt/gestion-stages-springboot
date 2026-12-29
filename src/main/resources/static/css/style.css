@@ -1,0 +1,22 @@
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1d2433; background: #f5f7fa; line-height: 1.5; }
+nav { background: #1f3864; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+nav a { color: #fff; text-decoration: none; }
+nav a:hover, nav a:focus { text-decoration: underline; }
+main { max-width: 960px; margin: 0 auto; padding: 24px; }
+h1 { margin: 0 0 16px; font-size: 1.7rem; }
+h2 { margin: 32px 0 8px; font-size: 1.2rem; }
+a { color: #1f4e9c; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin: 16px 0; }
+th, td { padding: 10px 12px; border-bottom: 1px solid #dde3ec; text-align: left; vertical-align: top; }
+th { background: #e3e9f5; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+input, select, textarea { width: 100%; max-width: 420px; box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid #8a97ad; border-radius: 4px; background: #fff; }
+button, .bouton { display: inline-block; padding: 8px 14px; font: inherit; color: #fff; background: #1f4e9c; border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; }
+button:hover, .bouton:hover { background: #1f3864; }
+button.danger { background: #b3261e; }
+td form { display: inline; }
+td button { padding: 4px 10px; }
+.erreur { color: #b3261e; }
+.bandeau { max-width: 912px; margin: 16px auto 0; padding: 10px 14px; background: #fdecea; border: 1px solid #b3261e; border-radius: 4px; }
+.chiffres { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 0; list-style: none; }
+.chiffres strong { font-size: 1.3rem; }
