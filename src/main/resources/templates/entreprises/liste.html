@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Entreprises</title>
+</head>
+<body>
+    <h1>Liste des entreprises</h1>
+
+    <p th:if="${#lists.isEmpty(entreprises)}">Aucune entreprise</p>
+
+    <table th:unless="${#lists.isEmpty(entreprises)}">
+        <tr>
+            <th>Nom</th>
+            <th>Adresse</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+        </tr>
+            <tr th:each="e : ${entreprises}">
+            <td th:text="${e.nom}"></td>
+            <td th:text="${e.adresse}"></td>
+            <td th:text="${e.email}"></td>
+            <td th:text="${e.telephone}"></td>
+        </tr>
+    </table>
+</body>
+</html>
