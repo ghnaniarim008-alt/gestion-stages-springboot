@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Affecter un encadrant</title>
+</head>
+<body>
+<main>
+    <h1>Affecter un encadrant</h1>
+    <p>Stagiaire : <strong th:text="|${stagiaire.prenom} ${stagiaire.nom}|"></strong></p>
+
+    <p th:if="${#lists.isEmpty(encadrants)}">Aucun encadrant enregistré</p>
+
+    <form th:unless="${#lists.isEmpty(encadrants)}"
+          th:action="@{/stagiaires/{id}/encadrant(id=${stagiaire.id})}" method="post">
+        <p>
+            <label for="encadrantId">Encadrant</label>
+            <select id="encadrantId" name="encadrantId" required>
+                <option value="">Choisir</option>
+                <option th:each="x : ${encadrants}" th:value="${x.id}" th:text="|${x.prenom} ${x.nom}|"
+                        th:selected="${stagiaire.encadrant != null and stagiaire.encadrant.id == x.id}"></option>
+            </select>
+        </p>
+        <button type="submit">Affecter</button>
+        <a th:href="@{/stagiaires}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

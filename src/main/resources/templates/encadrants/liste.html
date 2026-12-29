@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Liste des encadrants</title>
+</head>
+<body>
+<main>
+    <h1>Liste des encadrants</h1>
+
+    <a class="bouton" th:href="@{/encadrants/nouveau}">Ajouter un encadrant</a>
+
+    <p th:if="${#lists.isEmpty(encadrants)}">Aucun encadrant</p>
+
+    <table th:unless="${#lists.isEmpty(encadrants)}">
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Spécialité</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="e : ${encadrants}">
+            <td th:text="|${e.prenom} ${e.nom}|"></td>
+            <td th:text="${e.email}"></td>
+            <td th:text="${e.specialite}"></td>
+            <td>
+                <a th:href="@{/encadrants/{id}/modifier(id=${e.id})}">Modifier</a>
+                <form th:action="@{/encadrants/{id}/supprimer(id=${e.id})}" method="post"
+                      onsubmit="return confirm('Supprimer cet encadrant ?')">
+                    <button class="danger" type="submit">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

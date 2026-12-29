@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Liste des stages</title>
+</head>
+<body>
+<main>
+    <h1>Liste des stages</h1>
+
+    <ul class="chiffres">
+        <li><strong th:text="${total}"></strong> stages</li>
+        <li><strong th:text="${termines}"></strong> terminés</li>
+        <li><strong th:text="|${#numbers.formatDecimal(moyenne, 1, 1, 'COMMA')} %|"></strong> d'avancement moyen</li>
+    </ul>
+
+    <a class="bouton" th:href="@{/stages/nouveau}">Ajouter un stage</a>
+
+    <p th:if="${#lists.isEmpty(stages)}">Aucun stage</p>
+
+    <table th:unless="${#lists.isEmpty(stages)}">
+        <tr>
+            <th>Sujet</th>
+            <th>Stagiaire</th>
+            <th>Entreprise</th>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Avancement</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="e : ${stages}">
+            <td th:text="${e.sujet}"></td>
+            <td th:text="|${e.stagiaire.prenom} ${e.stagiaire.nom}|"></td>
+            <td th:text="${e.entreprise.nom}"></td>
+            <td th:text="${#temporals.format(e.dateDebut, 'dd/MM/yyyy')}"></td>
+            <td th:text="${#temporals.format(e.dateFin, 'dd/MM/yyyy')}"></td>
+            <td th:text="|${e.avancement} %|"></td>
+            <td>
+                <a th:href="@{/stages/{id}/modifier(id=${e.id})}">Modifier</a>
+            </td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

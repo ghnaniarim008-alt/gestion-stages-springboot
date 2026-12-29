@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Liste des stagiaires</title>
+</head>
+<body>
+<main>
+    <h1>Liste des stagiaires</h1>
+
+    <a class="bouton" th:href="@{/stagiaires/nouveau}">Ajouter un stagiaire</a>
+
+    <p th:if="${#lists.isEmpty(stagiaires)}">Aucun stagiaire</p>
+
+    <table th:unless="${#lists.isEmpty(stagiaires)}">
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Classe</th>
+            <th>Encadrant</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="e : ${stagiaires}">
+            <td th:text="|${e.prenom} ${e.nom}|"></td>
+            <td th:text="${e.email}"></td>
+            <td th:text="${e.classe}"></td>
+            <td th:text="${e.encadrant == null} ? 'Non affecté' : |${e.encadrant.prenom} ${e.encadrant.nom}|"></td>
+            <td>
+                <a th:href="@{/stagiaires/{id}/modifier(id=${e.id})}">Modifier</a>
+                <a th:href="@{/stagiaires/{id}/encadrant(id=${e.id})}">Affecter</a>
+                <form th:action="@{/stagiaires/{id}/supprimer(id=${e.id})}" method="post"
+                      onsubmit="return confirm('Supprimer ce stagiaire ?')">
+                    <button class="danger" type="submit">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>
