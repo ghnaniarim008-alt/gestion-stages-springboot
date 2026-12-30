@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Une seule page HTML : app.js remplit <main> selon l'adresse après # -->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion des stages</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <aside>
+        <a class="marque" href="#/"><span>GS</span> Gestion des stages</a>
+        <nav id="menu" aria-label="Menu principal"></nav>
+        <a class="vers-ssr" href="/">Voir la version SSR</a>
+    </aside>
+    <main id="contenu"></main>
+    <p id="message" role="status" hidden></p>
+    <dialog id="fenetre" aria-labelledby="fenetre-titre"></dialog>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
