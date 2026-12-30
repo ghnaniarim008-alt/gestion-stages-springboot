@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${idEncadrant == null} ? 'Nouvel encadrant' : 'Modifier un encadrant'">Nouvel encadrant</title>
+</head>
+<body>
+<main>
+    <h1 th:text="${idEncadrant == null} ? 'Nouvel encadrant' : 'Modifier un encadrant'">Nouvel encadrant</h1>
+
+    <form th:action="${idEncadrant == null} ? @{/encadrants} : @{/encadrants/{id}(id=${idEncadrant})}"
+          th:object="${encadrant}" method="post">
+        <p class="erreur" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+        <p>
+            <label for="nom">Nom</label>
+            <input type="text" th:field="*{nom}" maxlength="255">
+            <span class="erreur" th:errors="*{nom}"></span>
+        </p>
+        <p>
+            <label for="prenom">Prénom</label>
+            <input type="text" th:field="*{prenom}" maxlength="255">
+            <span class="erreur" th:errors="*{prenom}"></span>
+        </p>
+        <p>
+            <label for="email">Email</label>
+            <input type="text" th:field="*{email}" maxlength="255">
+            <span class="erreur" th:errors="*{email}"></span>
+        </p>
+        <p>
+            <label for="specialite">Spécialité</label>
+            <input type="text" th:field="*{specialite}" maxlength="255">
+            <span class="erreur" th:errors="*{specialite}"></span>
+        </p>
+        <button type="submit">Enregistrer</button>
+        <a th:href="@{/encadrants}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

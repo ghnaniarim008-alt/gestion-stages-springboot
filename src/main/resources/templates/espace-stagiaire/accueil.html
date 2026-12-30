@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Espace étudiant</title>
+</head>
+<body>
+<main>
+    <h1 th:text="|Espace de ${stagiaire.prenom} ${stagiaire.nom}|"></h1>
+
+    <p th:if="${stage == null}" th:text="${sansStage}"></p>
+
+    <div th:if="${stage != null}">
+        <h2>Mon stage</h2>
+        <p>
+            Sujet : <strong th:text="${stage.sujet}"></strong><br>
+            Entreprise : <span th:text="${stage.entreprise.nom}"></span><br>
+            Encadrant : <span th:text="${stagiaire.encadrant == null} ? 'Non affecté' : |${stagiaire.encadrant.prenom} ${stagiaire.encadrant.nom}|"></span><br>
+            Période : du <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}"></span>
+            au <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span>
+        </p>
+
+        <h2>Mon avancement</h2>
+        <form th:action="@{/espace-stagiaire/{id}/avancement(id=${stagiaire.id})}" method="post">
+            <p>
+                <label for="avancement">Avancement en %</label>
+                <input type="number" id="avancement" name="avancement" min="0" max="100" required
+                       th:value="${stage.avancement}">
+            </p>
+            <button type="submit">Déclarer</button>
+        </form>
+
+        <h2>Étapes</h2>
+        <p th:if="${#lists.isEmpty(etapes)}">Aucune étape</p>
+        <table th:unless="${#lists.isEmpty(etapes)}">
+            <tr>
+                <th>Étape</th>
+                <th>Date limite</th>
+                <th>Statut</th>
+            </tr>
+            <tr th:each="x : ${etapes}">
+                <td th:text="${x.titre}"></td>
+                <td th:text="${#temporals.format(x.dateLimite, 'dd/MM/yyyy')}"></td>
+                <td th:text="${x.statut.name() == 'VALIDEE'} ? 'Validée' : 'En cours'"></td>
+            </tr>
+        </table>
+
+        <h2>Réunions</h2>
+        <p th:if="${#lists.isEmpty(reunions)}">Aucune réunion</p>
+        <table th:unless="${#lists.isEmpty(reunions)}">
+            <tr>
+                <th>Date</th>
+                <th>Lieu</th>
+                <th>Compte rendu</th>
+            </tr>
+            <tr th:each="x : ${reunions}">
+                <td th:text="${#temporals.format(x.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${x.lieu}"></td>
+                <td th:text="${x.compteRendu}"></td>
+            </tr>
+        </table>
+
+        <h2>Observations de mon encadrant</h2>
+        <p th:if="${#lists.isEmpty(observations)}">Aucune observation</p>
+        <table th:unless="${#lists.isEmpty(observations)}">
+            <tr>
+                <th>Date</th>
+                <th>Observation</th>
+                <th>Recommandation</th>
+            </tr>
+            <tr th:each="x : ${observations}">
+                <td th:text="${#temporals.format(x.date, 'dd/MM/yyyy')}"></td>
+                <td th:text="${x.texte}"></td>
+                <td th:text="${x.recommandation}"></td>
+            </tr>
+        </table>
+    </div>
+
+    <h2>Mes livrables</h2>
+    <p th:if="${#lists.isEmpty(livrables)}">Aucun livrable</p>
+    <table th:unless="${#lists.isEmpty(livrables)}">
+        <tr>
+            <th>Titre</th>
+            <th>Lien</th>
+            <th>Déposé le</th>
+        </tr>
+        <tr th:each="x : ${livrables}">
+            <td th:text="${x.titre}"></td>
+            <td><a th:href="${x.lien}" th:text="${x.lien}" target="_blank" rel="noopener"></a></td>
+            <td th:text="${#temporals.format(x.dateDepot, 'dd/MM/yyyy')}"></td>
+        </tr>
+    </table>
+
+    <form th:action="@{/espace-stagiaire/{id}/livrables(id=${stagiaire.id})}" th:object="${livrableForm}" method="post">
+        <p>
+            <label for="titre">Titre</label>
+            <input type="text" th:field="*{titre}" maxlength="255">
+            <span class="erreur" th:errors="*{titre}"></span>
+        </p>
+        <p>
+            <label for="lien">Lien (https://...)</label>
+            <input type="text" th:field="*{lien}" maxlength="255">
+            <span class="erreur" th:errors="*{lien}"></span>
+        </p>
+        <button type="submit">Déposer</button>
+    </form>
+</main>
+</body>
+</html>

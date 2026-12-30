@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Gestion des stages</title>
+</head>
+<body>
+<main>
+    <h1>Gestion des stages</h1>
+
+    <h2>Administrateur</h2>
+    <p>Le menu permet de gérer les entreprises, les encadrants, les stagiaires et les stages.</p>
+
+    <h2>Espace encadrant</h2>
+    <p th:if="${#lists.isEmpty(encadrants)}">Aucun encadrant</p>
+    <ul>
+        <li th:each="x : ${encadrants}">
+            <a th:href="@{/espace-encadrant/{id}(id=${x.id})}" th:text="|${x.prenom} ${x.nom}|"></a>
+        </li>
+    </ul>
+
+    <h2>Espace étudiant</h2>
+    <p th:if="${#lists.isEmpty(stagiaires)}">Aucun stagiaire</p>
+    <ul>
+        <li th:each="x : ${stagiaires}">
+            <a th:href="@{/espace-stagiaire/{id}(id=${x.id})}" th:text="|${x.prenom} ${x.nom}|"></a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

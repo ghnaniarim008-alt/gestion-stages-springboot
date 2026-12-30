@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Cadre commun : chaque page fournit son titre et son contenu -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre, contenu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titre}">Gestion des stages</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/entreprises}">Entreprises</a>
+        <a th:href="@{/encadrants}">Encadrants</a>
+        <a th:href="@{/stagiaires}">Stagiaires</a>
+        <a th:href="@{/stages}">Stages</a>
+    </nav>
+    <p class="erreur bandeau" th:if="${erreur}" th:text="${erreur}"></p>
+    <main th:replace="${contenu}"></main>
+</body>
+</html>

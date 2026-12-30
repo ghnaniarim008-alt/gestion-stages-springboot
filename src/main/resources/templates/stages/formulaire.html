@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${idStage == null} ? 'Nouveau stage' : 'Modifier un stage'">Nouveau stage</title>
+</head>
+<body>
+<main>
+    <h1 th:text="${idStage == null} ? 'Nouveau stage' : 'Modifier un stage'">Nouveau stage</h1>
+
+    <form th:action="${idStage == null} ? @{/stages} : @{/stages/{id}(id=${idStage})}"
+          th:object="${stageForm}" method="post">
+        <p class="erreur" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+        <p>
+            <label for="sujet">Sujet</label>
+            <input type="text" th:field="*{sujet}" maxlength="255">
+            <span class="erreur" th:errors="*{sujet}"></span>
+        </p>
+        <p>
+            <label for="dateDebut">Date de début</label>
+            <input type="date" th:field="*{dateDebut}">
+            <span class="erreur" th:errors="*{dateDebut}"></span>
+        </p>
+        <p>
+            <label for="dateFin">Date de fin</label>
+            <input type="date" th:field="*{dateFin}">
+            <span class="erreur" th:errors="*{dateFin}"></span>
+        </p>
+        <!-- Le stagiaire et l'entreprise se choisissent seulement à la création -->
+        <div th:if="${idStage == null}">
+            <p>
+                <label for="stagiaireId">Stagiaire</label>
+                <select th:field="*{stagiaireId}">
+                    <option value="">Choisir</option>
+                    <option th:each="x : ${stagiaires}" th:value="${x.id}" th:text="|${x.prenom} ${x.nom}|"></option>
+                </select>
+                <span class="erreur" th:errors="*{stagiaireId}"></span>
+            </p>
+            <p>
+                <label for="entrepriseId">Entreprise</label>
+                <select th:field="*{entrepriseId}">
+                    <option value="">Choisir</option>
+                    <option th:each="x : ${entreprises}" th:value="${x.id}" th:text="${x.nom}"></option>
+                </select>
+                <span class="erreur" th:errors="*{entrepriseId}"></span>
+            </p>
+        </div>
+        <div th:unless="${idStage == null}">
+            <input type="hidden" th:field="*{stagiaireId}">
+            <input type="hidden" th:field="*{entrepriseId}">
+        </div>
+        <button type="submit">Enregistrer</button>
+        <a th:href="@{/stages}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

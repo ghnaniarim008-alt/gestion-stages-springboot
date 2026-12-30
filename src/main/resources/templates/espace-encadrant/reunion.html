@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Modifier une réunion</title>
+</head>
+<body>
+<main>
+    <h1>Modifier une réunion</h1>
+
+    <form th:action="@{/espace-encadrant/{e}/stages/{s}/reunions/{r}(e=${encadrantId}, s=${stageId}, r=${reunionId})}"
+          th:object="${reunionForm}" method="post">
+        <p>
+            <label for="dateHeure">Date et heure</label>
+            <input type="datetime-local" th:field="*{dateHeure}">
+            <span class="erreur" th:errors="*{dateHeure}"></span>
+        </p>
+        <p>
+            <label for="lieu">Lieu</label>
+            <input type="text" th:field="*{lieu}" maxlength="255">
+            <span class="erreur" th:errors="*{lieu}"></span>
+        </p>
+        <p>
+            <label for="compteRendu">Compte rendu</label>
+            <textarea th:field="*{compteRendu}" rows="3" maxlength="2000"></textarea>
+            <span class="erreur" th:errors="*{compteRendu}"></span>
+        </p>
+        <button type="submit">Enregistrer</button>
+        <a th:href="@{/espace-encadrant/{e}/stages/{s}(e=${encadrantId}, s=${stageId})}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

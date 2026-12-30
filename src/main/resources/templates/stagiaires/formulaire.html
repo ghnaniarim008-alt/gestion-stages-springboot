@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${idStagiaire == null} ? 'Nouveau stagiaire' : 'Modifier un stagiaire'">Nouveau stagiaire</title>
+</head>
+<body>
+<main>
+    <h1 th:text="${idStagiaire == null} ? 'Nouveau stagiaire' : 'Modifier un stagiaire'">Nouveau stagiaire</h1>
+
+    <form th:action="${idStagiaire == null} ? @{/stagiaires} : @{/stagiaires/{id}(id=${idStagiaire})}"
+          th:object="${stagiaire}" method="post">
+        <p class="erreur" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></p>
+        <p>
+            <label for="nom">Nom</label>
+            <input type="text" th:field="*{nom}" maxlength="255">
+            <span class="erreur" th:errors="*{nom}"></span>
+        </p>
+        <p>
+            <label for="prenom">Prénom</label>
+            <input type="text" th:field="*{prenom}" maxlength="255">
+            <span class="erreur" th:errors="*{prenom}"></span>
+        </p>
+        <p>
+            <label for="email">Email</label>
+            <input type="text" th:field="*{email}" maxlength="255">
+            <span class="erreur" th:errors="*{email}"></span>
+        </p>
+        <p>
+            <label for="classe">Classe</label>
+            <input type="text" th:field="*{classe}" maxlength="255">
+            <span class="erreur" th:errors="*{classe}"></span>
+        </p>
+        <button type="submit">Enregistrer</button>
+        <a th:href="@{/stagiaires}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Espace encadrant</title>
+</head>
+<body>
+<main>
+    <h1 th:text="|Espace de ${encadrant.prenom} ${encadrant.nom}|"></h1>
+
+    <h2>Stagiaires affectés</h2>
+    <p th:if="${#lists.isEmpty(stagiaires)}">Aucun stagiaire affecté</p>
+    <ul>
+        <li th:each="s : ${stagiaires}" th:text="|${s.prenom} ${s.nom} (${s.email})|"></li>
+    </ul>
+
+    <h2>Stages suivis</h2>
+    <p th:if="${#lists.isEmpty(stages)}">Aucun stage</p>
+    <table th:unless="${#lists.isEmpty(stages)}">
+        <tr>
+            <th>Sujet</th>
+            <th>Stagiaire</th>
+            <th>Entreprise</th>
+            <th>Avancement</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="s : ${stages}">
+            <td th:text="${s.sujet}"></td>
+            <td th:text="|${s.stagiaire.prenom} ${s.stagiaire.nom}|"></td>
+            <td th:text="${s.entreprise.nom}"></td>
+            <td th:text="|${s.avancement} %|"></td>
+            <td><a th:href="@{/espace-encadrant/{e}/stages/{s}(e=${encadrant.id}, s=${s.id})}">Suivre</a></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>
