@@ -2,6 +2,7 @@ package tn.iit.gestion_stages.service;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.gestion_stages.entity.Stagiaire;
@@ -26,7 +27,13 @@ public class StagiaireServiceImpl implements StagiaireService {
         if (stagiaireRepository.existsByEmail(stagiaire.getEmail())) {
             throw new RegleMetierException("Cet email existe déjà");
         }
-        return stagiaireRepository.save(stagiaire);
+        try {
+            // Flush : la base vérifie l'unicité tout de suite
+            return stagiaireRepository.saveAndFlush(stagiaire);
+        } catch (DataIntegrityViolationException e) {
+            // Deux demandes simultanées : la base a refusé le doublon
+            throw Doublon.traduire(e, "Cet email existe déjà");
+        }
     }
 
     @Override
@@ -57,7 +64,13 @@ public class StagiaireServiceImpl implements StagiaireService {
         stagiaire.setPrenom(nouvellesInfos.getPrenom());
         stagiaire.setEmail(nouvellesInfos.getEmail());
         stagiaire.setClasse(nouvellesInfos.getClasse());
-        return stagiaireRepository.save(stagiaire);
+        try {
+            // Flush : la base vérifie l'unicité tout de suite
+            return stagiaireRepository.saveAndFlush(stagiaire);
+        } catch (DataIntegrityViolationException e) {
+            // Deux demandes simultanées : la base a refusé le doublon
+            throw Doublon.traduire(e, "Cet email existe déjà");
+        }
     }
 
     @Override

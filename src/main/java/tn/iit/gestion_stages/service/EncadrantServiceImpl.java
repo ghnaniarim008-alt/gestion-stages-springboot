@@ -2,6 +2,7 @@ package tn.iit.gestion_stages.service;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.gestion_stages.entity.Encadrant;
@@ -23,7 +24,13 @@ public class EncadrantServiceImpl implements EncadrantService {
         if (encadrantRepository.existsByEmail(encadrant.getEmail())) {
             throw new RegleMetierException("Cet email existe déjà");
         }
-        return encadrantRepository.save(encadrant);
+        try {
+            // Flush : la base vérifie l'unicité tout de suite
+            return encadrantRepository.saveAndFlush(encadrant);
+        } catch (DataIntegrityViolationException e) {
+            // Deux demandes simultanées : la base a refusé le doublon
+            throw Doublon.traduire(e, "Cet email existe déjà");
+        }
     }
 
     @Override
@@ -55,7 +62,13 @@ public class EncadrantServiceImpl implements EncadrantService {
         encadrant.setSpecialite(nouvellesInfos.getSpecialite());
 
         // 4. J'enregistre
-        return encadrantRepository.save(encadrant);
+        try {
+            // Flush : la base vérifie l'unicité tout de suite
+            return encadrantRepository.saveAndFlush(encadrant);
+        } catch (DataIntegrityViolationException e) {
+            // Deux demandes simultanées : la base a refusé le doublon
+            throw Doublon.traduire(e, "Cet email existe déjà");
+        }
     }
 
     @Override
