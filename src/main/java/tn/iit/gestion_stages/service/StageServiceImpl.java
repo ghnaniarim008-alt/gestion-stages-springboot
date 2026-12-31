@@ -2,6 +2,7 @@ package tn.iit.gestion_stages.service;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.gestion_stages.entity.Encadrant;
@@ -28,7 +29,13 @@ public class StageServiceImpl implements StageService {
         }
         stage.setStagiaire(stagiaireService.trouverParId(stagiaireId));
         stage.setEntreprise(entrepriseService.trouverParId(entrepriseId));
-        return stageRepository.save(stage);
+        try {
+            // Flush : la base vérifie l'unicité tout de suite
+            return stageRepository.saveAndFlush(stage);
+        } catch (DataIntegrityViolationException e) {
+            // Deux demandes simultanées : la base a refusé le doublon
+            throw Doublon.traduire(e, "Ce stagiaire a déjà un stage");
+        }
     }
 
     @Override
