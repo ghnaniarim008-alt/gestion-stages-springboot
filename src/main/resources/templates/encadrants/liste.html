@@ -24,6 +24,7 @@
             <td th:text="${e.specialite}"></td>
             <td>
                 <a th:href="@{/encadrants/{id}/modifier(id=${e.id})}">Modifier</a>
+                <a th:href="@{/encadrants/{id}/compte(id=${e.id})}">Compte</a>
                 <form th:action="@{/encadrants/{id}/supprimer(id=${e.id})}" method="post"
                       onsubmit="return confirm('Supprimer cet encadrant ?')">
                     <button class="danger" type="submit">Supprimer</button>

@@ -19,6 +19,7 @@ public class StagiaireServiceImpl implements StagiaireService {
     private final StageRepository stageRepository;
     private final LivrableRepository livrableRepository;
     private final EncadrantService encadrantService;
+    private final UtilisateurService utilisateurService;
 
     @Override
     public Stagiaire ajouter(Stagiaire stagiaire) {
@@ -53,6 +54,7 @@ public class StagiaireServiceImpl implements StagiaireService {
         if (stagiaireRepository.existsByEmailAndIdNot(nouvellesInfos.getEmail(), id)) {
             throw new RegleMetierException("Cet email existe déjà");
         }
+        utilisateurService.changerEmail(stagiaire, nouvellesInfos.getEmail());
         stagiaire.setNom(nouvellesInfos.getNom());
         stagiaire.setPrenom(nouvellesInfos.getPrenom());
         stagiaire.setEmail(nouvellesInfos.getEmail());
@@ -79,6 +81,7 @@ public class StagiaireServiceImpl implements StagiaireService {
         if (!livrableRepository.findByStagiaireId(id).isEmpty()) {
             throw new RegleMetierException("Ce stagiaire a déposé des livrables");
         }
+        utilisateurService.supprimerCompte(stagiaire);
         stagiaireRepository.delete(stagiaire);
     }
 }

@@ -27,6 +27,7 @@
             <td>
                 <a th:href="@{/stagiaires/{id}/modifier(id=${e.id})}">Modifier</a>
                 <a th:href="@{/stagiaires/{id}/encadrant(id=${e.id})}">Affecter</a>
+                <a th:href="@{/stagiaires/{id}/compte(id=${e.id})}">Compte</a>
                 <form th:action="@{/stagiaires/{id}/supprimer(id=${e.id})}" method="post"
                       onsubmit="return confirm('Supprimer ce stagiaire ?')">
                     <button class="danger" type="submit">Supprimer</button>

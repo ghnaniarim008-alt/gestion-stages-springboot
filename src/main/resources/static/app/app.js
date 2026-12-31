@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api, seDeconnecter } from './api.js';
 import {
     avatar, bouton, boutonAjouter, boutonIcone, carte, chiffre, confirmer, date, dateHeure, el, entete,
     fenetreFormulaire, fermerFenetre, formulaire, icone, liste, message, progression, tableau
@@ -31,22 +31,11 @@ const badgeEncadrant = nom => nom ?? badge('Non affecté');
 
 async function accueil() {
     // Les appels partent en même temps
-    const [stats, encadrants, stagiaires] = await Promise.all([
-        api.get('/stages/statistiques'), lire('/encadrants'), lire('/stagiaires')]);
-    const personnes = (elements, espace, detail, texteVide) => elements.length === 0
-        ? el('p', { class: 'vide' }, texteVide)
-        : el('div', { class: 'personnes' }, ...elements.map(x =>
-            el('a', { class: 'personne', href: `#/${espace}/${x.id}` }, avatar(x),
-                el('span', {}, nomComplet(x), el('small', {}, detail(x) ?? '')))));
-
+    const [stats, listeStages] = await Promise.all([api.get('/stages/statistiques'), lire('/stages')]);
     afficher(
-        entete('Tableau de bord', 'Suivi des stages et des étudiants'),
+        entete('Tableau de bord', 'Espace administrateur'),
         statistiques(stats),
-        el('div', { class: 'colonnes' },
-            carte('Espaces encadrants', null, personnes(encadrants, 'espace-encadrant',
-                x => x.specialite, 'Aucun encadrant pour le moment')),
-            carte('Espaces étudiants', null, personnes(stagiaires, 'espace-stagiaire',
-                x => x.classe, 'Aucun étudiant pour le moment'))));
+        carte('Avancement des stages', null, tableau(colonnesStage, listeStages, 'Aucun stage')));
 }
 
 function statistiques(stats) {
@@ -60,17 +49,26 @@ function statistiques(stats) {
 
 // Entreprises, encadrants et stagiaires ont la même page :
 // une liste, un formulaire, et les 4 opérations GET, POST, PUT, DELETE
-function pageGestion({ titre, sousTitre, ajout, chemin, champs, colonnes, actions = () => [] }) {
+function pageGestion({ titre, sousTitre, ajout, chemin, champs, colonnes, avecCompte = false, actions = () => [] }) {
     return async function page() {
         const lignes = await lire(chemin);
 
+        // L'administrateur choisit le mot de passe : le compte est créé, ou le mot de passe remplacé
+        const ouvrirCompte = ligne => fenetreFormulaire(`Compte de ${nomComplet(ligne)}`,
+            [{ nom: 'motDePasse', titre: 'Mot de passe (8 caractères au moins)', type: 'password', requis: true, max: 72 }], {},
+            async objet => {
+                await api.put(`${chemin}/${ligne.id}/mot-de-passe`, objet);
+                await terminer(page, `Compte prêt : connexion avec ${ligne.email}`);
+            });
         const ouvrir = ligne => fenetreFormulaire(ligne ? 'Modifier' : ajout, champs, ligne ?? {}, async objet => {
+            const nouveau = ligne ? null : await api.post(chemin, objet);
             if (ligne) {
                 await api.put(`${chemin}/${ligne.id}`, objet);
-            } else {
-                await api.post(chemin, objet);
             }
             await terminer(page, 'Enregistrement effectué');
+            if (nouveau && avecCompte) {
+                ouvrirCompte(nouveau); // on choisit tout de suite son mot de passe
+            }
         });
         const supprimer = ligne => confirmer(`Supprimer « ${ligne.nom} » ? Cette action est définitive.`, async () => {
             await api.delete(`${chemin}/${ligne.id}`);
@@ -82,6 +80,7 @@ function pageGestion({ titre, sousTitre, ajout, chemin, champs, colonnes, action
         const filtrer = texte => zone.replaceChildren(tableau(
             [...colonnes, ['', ligne => [
                 ...actions(ligne),
+                avecCompte ? boutonIcone('cle', 'Mot de passe', () => ouvrirCompte(ligne)) : null,
                 boutonIcone('modifier', 'Modifier', () => ouvrir(ligne)),
                 boutonIcone('supprimer', 'Supprimer', () => supprimer(ligne), 'danger')]]],
             lignes.filter(ligne => Object.values(ligne).join(' ').toLowerCase().includes(texte.toLowerCase())),
@@ -120,6 +119,7 @@ const encadrants = pageGestion({
     sousTitre: 'Les enseignants qui suivent les étudiants',
     ajout: 'Ajouter un encadrant',
     chemin: '/encadrants',
+    avecCompte: true,
     champs: [
         { nom: 'nom', titre: 'Nom', requis: true, max: 255 },
         { nom: 'prenom', titre: 'Prénom', requis: true, max: 255 },
@@ -133,6 +133,7 @@ const stagiaires = pageGestion({
     sousTitre: 'Les étudiants et leur encadrant',
     ajout: 'Ajouter un stagiaire',
     chemin: '/stagiaires',
+    avecCompte: true,
     champs: [
         { nom: 'nom', titre: 'Nom', requis: true, max: 255 },
         { nom: 'prenom', titre: 'Prénom', requis: true, max: 255 },
@@ -211,7 +212,7 @@ async function espaceEncadrant(id) {
     afficher(
         entete(nomComplet(encadrant), 'Espace encadrant'),
         carte('Stages suivis', null, tableau([...colonnesStage,
-            ['', x => el('a', { href: `#/espace-encadrant/${id}/stages/${x.id}` }, 'Suivre')]],
+            ['', x => el('a', { href: `#/stages/${x.id}` }, 'Suivre')]],
         listeStages, 'Aucun stage à suivre')),
         carte('Étudiants affectés', null, tableau([colonnePersonne, ['Email', x => x.email], ['Classe', x => x.classe]],
             listeStagiaires, 'Aucun étudiant affecté')));
@@ -254,10 +255,17 @@ async function suiviStage(encadrantId, stageId) {
     });
 
     afficher(
-        el('a', { class: 'retour', href: `#/espace-encadrant/${encadrantId}` }, '← Mes stages'),
+        el('a', { class: 'retour', href: '#/' }, '← Mes stages'),
         entete(stage.sujet, `Stage de ${stage.stagiaireNom}`),
         el('section', { class: 'carte' }, ficheStage(stage)),
         el('div', { class: 'colonnes' },
+            carte('Avancement du stage', null,
+                formulaire([{ nom: 'avancement', titre: 'Avancement', type: 'range', requis: true }],
+                    stage, 'Enregistrer',
+                    async objet => {
+                        await api.put(`${base}/stages/${stageId}/avancement`, objet);
+                        await terminer(recharger, 'Avancement enregistré');
+                    })),
             carte('Étapes', boutonAjouter('Étape', ajouterEtape, 'leger'),
                 listeEtapes(etapes, x => x.statut === 'VALIDEE' ? badge('Validée', true)
                     : bouton('Valider', async () => {
@@ -299,11 +307,9 @@ const listeLivrables = livrables => liste(livrables, 'Aucun livrable', x => [
 // ---------------------------------------------------------------- Étudiant stagiaire
 
 async function espaceStagiaire(id) {
-    const [stagiaire, livrables, tousLesStages] = await Promise.all([
-        api.get(`/stagiaires/${id}`), lire(`/stagiaires/${id}/livrables`), api.get('/stages')]);
+    const [stagiaire, livrables, stage] = await Promise.all([
+        api.get(`/stagiaires/${id}`), lire(`/stagiaires/${id}/livrables`), monStage(id)]);
     const recharger = () => espaceStagiaire(id);
-    // Un étudiant peut être enregistré avant d'avoir un stage
-    const aUnStage = tousLesStages.some(s => s.stagiaireId === stagiaire.id);
 
     const deposer = () => fenetreFormulaire('Déposer un livrable', [
         { nom: 'titre', titre: 'Titre', requis: true, max: 255 },
@@ -316,12 +322,23 @@ async function espaceStagiaire(id) {
 
     afficher(
         entete(nomComplet(stagiaire), 'Espace étudiant'),
-        ...(aUnStage ? await partieStage(id, recharger, carteLivrables)
+        ...(stage ? await partieStage(id, stage, recharger, carteLivrables)
             : [el('section', { class: 'carte' }, el('p', { class: 'vide' }, 'Vous n\'avez pas encore de stage')), carteLivrables]));
 }
 
-async function partieStage(stagiaireId, recharger, carteLivrables) {
-    const stage = await api.get(`/stagiaires/${stagiaireId}/stage`);
+// Un étudiant peut être enregistré avant d'avoir un stage : le serveur répond alors 404
+async function monStage(stagiaireId) {
+    try {
+        return await api.get(`/stagiaires/${stagiaireId}/stage`);
+    } catch (erreur) {
+        if (erreur.statut === 404) {
+            return null;
+        }
+        throw erreur;
+    }
+}
+
+async function partieStage(stagiaireId, stage, recharger, carteLivrables) {
     const [etapes, reunions, observations] = await Promise.all([
         lire(`/stages/${stage.id}/etapes`), lire(`/stages/${stage.id}/reunions`),
         lire(`/stages/${stage.id}/observations`)]);
@@ -344,25 +361,37 @@ async function partieStage(stagiaireId, recharger, carteLivrables) {
 
 // ---------------------------------------------------------------- Navigation
 
-const menu = [
-    ['#/', 'accueil', 'Accueil'],
-    ['#/stages', 'stages', 'Stages'],
-    ['#/stagiaires', 'personnes', 'Stagiaires'],
-    ['#/encadrants', 'encadrants', 'Encadrants'],
-    ['#/entreprises', 'entreprises', 'Entreprises']];
-document.getElementById('menu').append(...menu.map(([adresse, dessin, texte]) =>
-    el('a', { href: adresse }, icone(dessin), texte)));
+// Chaque rôle a son menu et ses pages. C'est seulement l'affichage :
+// le serveur vérifie les droits à chaque appel (SecurityConfig)
+const espaces = {
+    ADMIN: () => ({
+        menu: [
+            ['#/', 'accueil', 'Accueil'],
+            ['#/stages', 'stages', 'Stages'],
+            ['#/stagiaires', 'personnes', 'Stagiaires'],
+            ['#/encadrants', 'encadrants', 'Encadrants'],
+            ['#/entreprises', 'entreprises', 'Entreprises']],
+        // L'adresse après # choisit la page, sans demander de HTML au serveur
+        routes: [
+            [/^\/?$/, accueil],
+            [/^\/entreprises$/, entreprises],
+            [/^\/encadrants$/, encadrants],
+            [/^\/stagiaires$/, stagiaires],
+            [/^\/stages$/, stages]]
+    }),
+    ENCADRANT: compte => ({
+        menu: [['#/', 'stages', 'Mes stages']],
+        routes: [
+            [/^\/?$/, () => espaceEncadrant(compte.encadrantId)],
+            [/^\/stages\/(\d+)$/, stageId => suiviStage(compte.encadrantId, stageId)]]
+    }),
+    STAGIAIRE: compte => ({
+        menu: [['#/', 'stages', 'Mon stage']],
+        routes: [[/^\/?$/, () => espaceStagiaire(compte.stagiaireId)]]
+    })
+};
 
-// L'adresse après # choisit la page, sans demander de HTML au serveur
-const routes = [
-    [/^\/?$/, accueil],
-    [/^\/entreprises$/, entreprises],
-    [/^\/encadrants$/, encadrants],
-    [/^\/stagiaires$/, stagiaires],
-    [/^\/stages$/, stages],
-    [/^\/espace-encadrant\/(\d+)$/, espaceEncadrant],
-    [/^\/espace-encadrant\/(\d+)\/stages\/(\d+)$/, suiviStage],
-    [/^\/espace-stagiaire\/(\d+)$/, espaceStagiaire]];
+let routes = [];
 
 async function naviguer() {
     const chemin = location.hash.slice(1);
@@ -386,5 +415,21 @@ async function naviguer() {
     afficher(entete('Page introuvable'));
 }
 
-window.addEventListener('hashchange', naviguer);
-naviguer();
+async function demarrer() {
+    try {
+        const compte = await api.get('/moi');
+        const espace = espaces[compte.role](compte);
+        routes = espace.routes;
+        document.getElementById('menu').append(...espace.menu.map(([adresse, dessin, texte]) =>
+            el('a', { href: adresse }, icone(dessin), texte)));
+        document.getElementById('compte').append(
+            el('span', {}, compte.nom), bouton('Se déconnecter', seDeconnecter));
+        window.addEventListener('hashchange', naviguer);
+        await naviguer();
+    } catch (erreur) {
+        afficher(entete('Page indisponible'));
+        message(erreur.message ?? 'Erreur inattendue', true);
+    }
+}
+
+demarrer();

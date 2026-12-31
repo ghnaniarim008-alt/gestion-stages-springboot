@@ -11,6 +11,16 @@
         Avancement : <strong th:text="|${stage.avancement} %|"></strong>
     </p>
 
+    <h2>Avancement du stage</h2>
+    <form th:action="@{/espace-encadrant/{e}/stages/{s}/avancement(e=${encadrantId}, s=${stage.id})}" method="post">
+        <p>
+            <label for="avancement">Avancement en %</label>
+            <input type="number" id="avancement" name="avancement" min="0" max="100" required
+                   th:value="${stage.avancement}">
+        </p>
+        <button type="submit">Enregistrer l'avancement</button>
+    </form>
+
     <h2>Étapes</h2>
     <p th:if="${#lists.isEmpty(etapes)}">Aucune étape</p>
     <table th:unless="${#lists.isEmpty(etapes)}">

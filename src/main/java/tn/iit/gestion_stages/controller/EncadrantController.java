@@ -44,12 +44,13 @@ public class EncadrantController {
         }
         try {
             encadrantService.ajouter(encadrant);
+            // On choisit tout de suite son mot de passe
+            return "redirect:/encadrants/" + encadrant.getId() + "/compte";
         } catch (RegleMetierException e) {
             // Email déjà utilisé : on garde le formulaire rempli
             erreurs.reject("metier", e.getMessage());
             return "encadrants/formulaire";
         }
-        return "redirect:/encadrants";
     }
 
     // GET /encadrants/3/modifier : affiche le formulaire rempli

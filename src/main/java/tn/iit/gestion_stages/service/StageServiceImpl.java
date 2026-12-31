@@ -77,11 +77,21 @@ public class StageServiceImpl implements StageService {
 
     @Override
     public Stage declarerAvancement(Long stagiaireId, int pourcentage) {
+        return enregistrerAvancement(trouverParStagiaire(stagiaireId), pourcentage);
+    }
+
+    @Override
+    public Stage modifierAvancement(Long stageId, Long encadrantId, int pourcentage) {
+        // Règle : seulement l'encadrant de ce stage (sinon, erreur)
+        return enregistrerAvancement(trouverPourEncadrant(stageId, encadrantId), pourcentage);
+    }
+
+    // La même règle pour l'étudiant et pour l'encadrant
+    private Stage enregistrerAvancement(Stage stage, int pourcentage) {
         // Règle : entre 0 et 100
         if (pourcentage < 0 || pourcentage > 100) {
             throw new RegleMetierException("L'avancement doit être entre 0 et 100");
         }
-        Stage stage = trouverParStagiaire(stagiaireId);
         stage.setAvancement(pourcentage);
         return stageRepository.save(stage);
     }

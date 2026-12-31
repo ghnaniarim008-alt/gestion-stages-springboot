@@ -20,3 +20,10 @@ td button { padding: 4px 10px; }
 .bandeau { max-width: 912px; margin: 16px auto 0; padding: 10px 14px; background: #fdecea; border: 1px solid #b3261e; border-radius: 4px; }
 .chiffres { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 0; list-style: none; }
 .chiffres strong { font-size: 1.3rem; }
+
+.succes { color: #1b6b3a; }
+.succes.bandeau { background: #e7f5ec; border-color: #1b6b3a; }
+nav .compte { margin-left: auto; display: flex; align-items: center; gap: 12px; color: #fff; }
+nav .compte button { padding: 4px 10px; background: transparent; border: 1px solid #fff; }
+nav .compte button:hover, nav .compte button:focus { background: #fff; color: #1f3864; }
+.connexion { max-width: 420px; margin-top: 8vh; }

@@ -31,7 +31,10 @@ nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; borde
 nav a:hover { background: rgb(255 255 255 / .08); color: #fff; }
 nav a.actif { background: rgb(255 255 255 / .15); color: #fff; font-weight: 600; }
 nav a.actif svg { color: var(--or); }
-.vers-ssr { margin-top: auto; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 14px; }
+#compte { margin-top: auto; padding: 12px; display: grid; gap: 8px; color: #fff; font-size: 14px; }
+#compte button { background: transparent; border: 1px solid rgb(255 255 255 / .5); color: #fff; }
+#compte button:hover { background: rgb(255 255 255 / .12); }
+.vers-ssr { padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 14px; }
 .vers-ssr:hover { text-decoration: underline; }
 
 /* Contenu */

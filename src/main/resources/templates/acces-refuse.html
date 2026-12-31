@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Accès refusé</title>
+</head>
+<body>
+<main>
+    <h1>Accès refusé</h1>
+    <p>Cette page n'appartient pas à votre espace.</p>
+    <a class="bouton" th:href="@{/}">Retour à mon espace</a>
+</main>
+</body>
+</html>

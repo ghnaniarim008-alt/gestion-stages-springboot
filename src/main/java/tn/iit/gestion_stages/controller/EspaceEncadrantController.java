@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tn.iit.gestion_stages.entity.Etape;
 import tn.iit.gestion_stages.entity.Observation;
@@ -72,6 +73,20 @@ public class EspaceEncadrantController {
     public String validerEtape(@PathVariable("encadrantId") Long encadrantId, @PathVariable("stageId") Long stageId,
                                @PathVariable("etapeId") Long etapeId) {
         etapeService.valider(etapeId, encadrantId);
+        return versSuivi(encadrantId, stageId);
+    }
+
+    // L'encadrant fixe l'avancement du stage
+    @PostMapping("/stages/{stageId}/avancement")
+    public String modifierAvancement(@PathVariable("encadrantId") Long encadrantId, @PathVariable("stageId") Long stageId,
+                                     @RequestParam("avancement") int avancement, RedirectAttributes attributs) {
+        // trouverPourEncadrant : si ce n'est pas son stage, afficherErreur prend le relais
+        stageService.trouverPourEncadrant(stageId, encadrantId);
+        try {
+            stageService.modifierAvancement(stageId, encadrantId, avancement);
+        } catch (RegleMetierException e) {
+            attributs.addFlashAttribute("erreur", e.getMessage());
+        }
         return versSuivi(encadrantId, stageId);
     }
 

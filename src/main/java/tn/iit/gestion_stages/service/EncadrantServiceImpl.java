@@ -16,6 +16,7 @@ public class EncadrantServiceImpl implements EncadrantService {
 
     private final EncadrantRepository encadrantRepository;
     private final StagiaireRepository stagiaireRepository;
+    private final UtilisateurService utilisateurService;
 
     @Override
     public Encadrant ajouter(Encadrant encadrant) {
@@ -49,6 +50,7 @@ public class EncadrantServiceImpl implements EncadrantService {
         }
 
         // 3. Je remplace les anciennes valeurs
+        utilisateurService.changerEmail(encadrant, nouvellesInfos.getEmail());
         encadrant.setNom(nouvellesInfos.getNom());
         encadrant.setPrenom(nouvellesInfos.getPrenom());
         encadrant.setEmail(nouvellesInfos.getEmail());
@@ -66,6 +68,7 @@ public class EncadrantServiceImpl implements EncadrantService {
         if (!stagiaireRepository.findByEncadrantId(id).isEmpty()) {
             throw new RegleMetierException("Cet encadrant suit encore des stagiaires");
         }
+        utilisateurService.supprimerCompte(encadrant);
         encadrantRepository.delete(encadrant);
     }
 }
