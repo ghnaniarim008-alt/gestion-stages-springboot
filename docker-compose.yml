@@ -1,6 +1,9 @@
+# Trois conteneurs indépendants : l'arrêt de l'un n'arrête pas les autres.
+# restart : un conteneur qui tombe en panne est relancé par Docker
 services:
   db:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_DB: gestion_stages
       POSTGRES_USER: stage_user
@@ -14,17 +17,31 @@ services:
       interval: 5s
       retries: 10
 
+  # API REST et pages SSR (Spring Boot)
   app:
     build: .
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gestion_stages
       ADMIN_EMAIL: admin@iit.tn
       ADMIN_MOT_DE_PASSE: admin1234
+      # Seule adresse autorisée à appeler l'API depuis un autre serveur (CORS)
+      FRONT_URL: http://localhost:3000
     depends_on:
       db:
         condition: service_healthy
+
+  # Interface CSR (Node). Pas de depends_on : elle démarre même sans l'API
+  front:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Adresse vue par le navigateur, et non par le conteneur
+      API_URL: http://localhost:8080
 
 volumes:
   db_data:

@@ -19,7 +19,7 @@
         </th:block>
         <a th:if="${role == 'ENCADRANT'}" th:href="@{/espace-encadrant/{id}(id=${compte.encadrantId})}">Mes stages</a>
         <a th:if="${role == 'STAGIAIRE'}" th:href="@{/espace-stagiaire/{id}(id=${compte.stagiaireId})}">Mon stage</a>
-        <a th:href="@{/app/index.html}">Version CSR</a>
+        <a th:href="${adresseFront}">Version CSR</a>
         <form class="compte" th:action="@{/deconnexion}" method="post">
             <span th:text="${compte.nom}"></span>
             <button type="submit">Se déconnecter</button>

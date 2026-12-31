@@ -2,9 +2,11 @@ package tn.iit.gestion_stages.controller.rest;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,6 +43,12 @@ public class ApiExceptionHandler {
         String message = e.getMessage();
         boolean absent = message.endsWith("introuvable") || message.endsWith("n'a pas de stage");
         return reponse(absent ? HttpStatus.NOT_FOUND : HttpStatus.CONFLICT, message, Map.of());
+    }
+
+    // La base est arrêtée : 503, l'API reste en marche et repart avec elle
+    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class})
+    public ResponseEntity<ErreurDTO> baseArretee(Exception e) {
+        return reponse(HttpStatus.SERVICE_UNAVAILABLE, "La base de données ne répond pas", Map.of());
     }
 
     private ResponseEntity<ErreurDTO> reponse(HttpStatus statut, String message, Map<String, String> champs) {
