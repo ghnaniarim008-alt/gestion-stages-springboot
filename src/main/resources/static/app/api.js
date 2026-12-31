@@ -1,7 +1,17 @@
 // Les appels HTTP vers l'API REST : le seul fichier qui utilise fetch
 
+// Jeton CSRF : le serveur l'écrit dans un cookie, on le renvoie dans l'en-tête.
+// Un autre site ne peut pas lire ce cookie, donc il ne peut pas agir à notre place
+function jetonCsrf() {
+    const cookie = document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN='));
+    return cookie ? decodeURIComponent(cookie.split('=')[1]) : '';
+}
+
 async function appeler(methode, chemin, corps) {
     const options = { method: methode, headers: {} };
+    if (methode !== 'GET') {
+        options.headers['X-XSRF-TOKEN'] = jetonCsrf();
+    }
     if (corps !== undefined) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(corps); // objet JavaScript -> texte JSON
@@ -14,6 +24,10 @@ async function appeler(methode, chemin, corps) {
         throw { message: 'Le serveur ne répond pas', champs: {} };
     }
 
+    if (reponse.status === 401) {
+        location.reload(); // session terminée : le serveur renvoie vers la page de connexion
+        return new Promise(() => {}); // la page va changer, rien d'autre à faire
+    }
     if (reponse.status === 204) {
         return null; // suppression réussie : pas de contenu
     }
@@ -21,6 +35,7 @@ async function appeler(methode, chemin, corps) {
     if (!reponse.ok) {
         // fetch n'échoue pas sur 400, 404 ou 409 : on lance l'erreur nous-mêmes
         throw {
+            statut: reponse.status,
             message: donnees?.message ?? 'Erreur ' + reponse.status,
             champs: donnees?.champs ?? {}
         };
@@ -34,3 +49,8 @@ export const api = {
     put: (chemin, corps) => appeler('PUT', chemin, corps),
     delete: chemin => appeler('DELETE', chemin)
 };
+
+export async function seDeconnecter() {
+    await fetch('/deconnexion', { method: 'POST', headers: { 'X-XSRF-TOKEN': jetonCsrf() } });
+    location.href = '/connexion?deconnexion';
+}

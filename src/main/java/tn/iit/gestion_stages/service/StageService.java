@@ -14,7 +14,12 @@ public interface StageService {
     Stage trouverPourEncadrant(Long stageId, Long encadrantId);
 
     Stage modifier(Long id, Stage nouvellesInfos);
+    // L'étudiant déclare l'avancement de son stage
     Stage declarerAvancement(Long stagiaireId, int pourcentage);
+
+    // L'encadrant fixe l'avancement d'un stage qu'il suit
+    Stage modifierAvancement(Long stageId, Long encadrantId, int pourcentage);
+
     long compterStages();
     long compterStagesTermines();
     double calculerAvancementMoyen();

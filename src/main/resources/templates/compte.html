@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Compte de connexion</title>
+</head>
+<body>
+<main>
+    <h1 th:text="|Compte de ${nom}|"></h1>
+    <p>
+        Email de connexion : <strong th:text="${email}"></strong><br>
+        <span th:text="${existe} ? 'Ce compte existe : le mot de passe sera remplacé.' : 'Cette personne n\'a pas encore de compte : il sera créé.'"></span>
+    </p>
+
+    <form th:action="@{|${retour}/${id}/compte|}" th:object="${motDePasseForm}" method="post">
+        <p class="erreur" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+        <p>
+            <label for="motDePasse">Nouveau mot de passe (8 caractères au moins)</label>
+            <input type="password" id="motDePasse" name="motDePasse" autocomplete="new-password"
+                   minlength="8" maxlength="72" required>
+            <span class="erreur" th:errors="*{motDePasse}"></span>
+        </p>
+        <button type="submit">Enregistrer</button>
+        <a th:href="@{${retour}}">Plus tard</a>
+    </form>
+</main>
+</body>
+</html>

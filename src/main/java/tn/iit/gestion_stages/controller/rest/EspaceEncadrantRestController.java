@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.iit.gestion_stages.dto.AvancementDTO;
 import tn.iit.gestion_stages.dto.EtapeDTO;
 import tn.iit.gestion_stages.dto.ObservationDTO;
 import tn.iit.gestion_stages.dto.ReunionDTO;
@@ -66,6 +67,14 @@ public class EspaceEncadrantRestController {
     public EtapeDTO validerEtape(@PathVariable("encadrantId") Long encadrantId,
                                  @PathVariable("etapeId") Long etapeId) {
         return ApiMapper.versDTO(etapeService.valider(etapeId, encadrantId));
+    }
+
+    // L'encadrant fixe l'avancement du stage, en pourcentage
+    @PutMapping("/stages/{stageId}/avancement")
+    public StageDTO modifierAvancement(@PathVariable("encadrantId") Long encadrantId,
+                                       @PathVariable("stageId") Long stageId,
+                                       @Valid @RequestBody AvancementDTO dto) {
+        return ApiMapper.versDTO(stageService.modifierAvancement(stageId, encadrantId, dto.avancement()));
     }
 
     @PostMapping("/stages/{stageId}/observations")

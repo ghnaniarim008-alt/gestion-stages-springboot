@@ -8,13 +8,24 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <nav>
-        <a th:href="@{/}">Accueil</a>
-        <a th:href="@{/entreprises}">Entreprises</a>
-        <a th:href="@{/encadrants}">Encadrants</a>
-        <a th:href="@{/stagiaires}">Stagiaires</a>
-        <a th:href="@{/stages}">Stages</a>
+    <!-- Le menu dépend du rôle ; les droits sont vérifiés dans SecurityConfig -->
+    <nav th:if="${compte != null}" th:with="role=${compte.role.name()}">
+        <th:block th:if="${role == 'ADMIN'}">
+            <a th:href="@{/}">Accueil</a>
+            <a th:href="@{/entreprises}">Entreprises</a>
+            <a th:href="@{/encadrants}">Encadrants</a>
+            <a th:href="@{/stagiaires}">Stagiaires</a>
+            <a th:href="@{/stages}">Stages</a>
+        </th:block>
+        <a th:if="${role == 'ENCADRANT'}" th:href="@{/espace-encadrant/{id}(id=${compte.encadrantId})}">Mes stages</a>
+        <a th:if="${role == 'STAGIAIRE'}" th:href="@{/espace-stagiaire/{id}(id=${compte.stagiaireId})}">Mon stage</a>
+        <a th:href="@{/app/index.html}">Version CSR</a>
+        <form class="compte" th:action="@{/deconnexion}" method="post">
+            <span th:text="${compte.nom}"></span>
+            <button type="submit">Se déconnecter</button>
+        </form>
     </nav>
+    <p class="succes bandeau" th:if="${succes}" th:text="${succes}"></p>
     <p class="erreur bandeau" th:if="${erreur}" th:text="${erreur}"></p>
     <main th:replace="${contenu}"></main>
 </body>

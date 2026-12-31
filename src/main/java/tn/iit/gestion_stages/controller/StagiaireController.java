@@ -47,12 +47,13 @@ public class StagiaireController {
         }
         try {
             stagiaireService.ajouter(stagiaire);
+            // On choisit tout de suite son mot de passe
+            return "redirect:/stagiaires/" + stagiaire.getId() + "/compte";
         } catch (RegleMetierException e) {
             // Email déjà utilisé : on garde le formulaire rempli
             erreurs.reject("metier", e.getMessage());
             return "stagiaires/formulaire";
         }
-        return "redirect:/stagiaires";
     }
 
     // GET /stagiaires/3/modifier : affiche le formulaire rempli

@@ -27,6 +27,7 @@ const DESSINS = {
     avancement: 'M4 20V10M10 20V4M16 20v-8M21 20H3',
     ajouter: 'M12 5v14M5 12h14',
     modifier: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
+    cle: 'M8 19a4 4 0 100-8 4 4 0 000 8M11 12L20 3M16 7l3 3',
     supprimer: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'
 };
 
@@ -197,7 +198,9 @@ export function formulaire(champs, valeurs, texteBouton, envoyer) {
         const objet = {};
         for (const champ of champs) {
             // Champ vide -> null, pour que le serveur le voie comme absent
-            objet[champ.nom] = form.elements[champ.nom].value.trim() || null;
+            const valeur = form.elements[champ.nom].value;
+            // Un mot de passe est envoyé tel quel, même avec des espaces
+            objet[champ.nom] = (champ.type === 'password' ? valeur : valeur.trim()) || null;
         }
         envoi.disabled = true;
         try {
