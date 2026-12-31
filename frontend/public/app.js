@@ -1,4 +1,5 @@
-import { api, seDeconnecter } from './api.js';
+import { api, seConnecter, seDeconnecter } from './api.js';
+import { API_URL } from './config.js';
 import {
     avatar, bouton, boutonAjouter, boutonIcone, carte, chiffre, confirmer, date, dateHeure, el, entete,
     fenetreFormulaire, fermerFenetre, formulaire, icone, liste, message, progression, tableau
@@ -394,6 +395,7 @@ const espaces = {
 let routes = [];
 
 async function naviguer() {
+    clearTimeout(nouvelEssai);
     const chemin = location.hash.slice(1);
     message('');
     fermerFenetre();
@@ -406,8 +408,7 @@ async function naviguer() {
                 await page(...trouve.slice(1));
                 window.scrollTo(0, 0);
             } catch (erreur) {
-                afficher(entete('Page indisponible'));
-                message(erreur.message ?? 'Erreur inattendue', true);
+                enCasErreur(erreur, naviguer);
             }
             return;
         }
@@ -415,21 +416,61 @@ async function naviguer() {
     afficher(entete('Page introuvable'));
 }
 
-async function demarrer() {
-    try {
-        const compte = await api.get('/moi');
-        const espace = espaces[compte.role](compte);
-        routes = espace.routes;
-        document.getElementById('menu').append(...espace.menu.map(([adresse, dessin, texte]) =>
-            el('a', { href: adresse }, icone(dessin), texte)));
-        document.getElementById('compte').append(
-            el('span', {}, compte.nom), bouton('Se déconnecter', seDeconnecter));
-        window.addEventListener('hashchange', naviguer);
-        await naviguer();
-    } catch (erreur) {
+// L'API ou la base est arrêtée : l'interface reste ouverte et réessaie toutes les 5 secondes
+let nouvelEssai;
+
+function enCasErreur(erreur, reessayer) {
+    if (!erreur.indisponible) {
         afficher(entete('Page indisponible'));
         message(erreur.message ?? 'Erreur inattendue', true);
+        return;
     }
+    afficher(
+        entete('Service momentanément indisponible'),
+        el('section', { class: 'carte' },
+            el('p', {}, erreur.message + '. L\'interface fonctionne toujours : elle se reconnectera toute seule.'),
+            bouton('Réessayer maintenant', reessayer)));
+    clearTimeout(nouvelEssai);
+    nouvelEssai = setTimeout(reessayer, 5000);
 }
 
+function pageConnexion() {
+    document.body.classList.add('sans-menu');
+    afficher(
+        entete('Gestion des stages', 'Connectez-vous pour ouvrir votre espace'),
+        el('section', { class: 'carte' }, formulaire([
+            { nom: 'email', titre: 'Email', type: 'email', requis: true },
+            { nom: 'motDePasse', titre: 'Mot de passe', type: 'password', requis: true }],
+        {}, 'Se connecter',
+        async ({ email, motDePasse }) => {
+            await seConnecter(email ?? '', motDePasse ?? '');
+            await demarrer();
+        })));
+}
+
+async function demarrer() {
+    clearTimeout(nouvelEssai);
+    let compte;
+    try {
+        compte = await api.get('/moi');
+    } catch (erreur) {
+        if (erreur.statut === 401) {
+            pageConnexion();
+        } else {
+            enCasErreur(erreur, demarrer);
+        }
+        return;
+    }
+    const espace = espaces[compte.role](compte);
+    routes = espace.routes;
+    document.body.classList.remove('sans-menu');
+    document.getElementById('menu').replaceChildren(...espace.menu.map(([adresse, dessin, texte]) =>
+        el('a', { href: adresse }, icone(dessin), texte)));
+    document.getElementById('compte').replaceChildren(
+        el('span', {}, compte.nom), bouton('Se déconnecter', seDeconnecter));
+    document.getElementById('vers-ssr').href = API_URL + '/';
+    await naviguer();
+}
+
+window.addEventListener('hashchange', () => routes.length > 0 && naviguer());
 demarrer();

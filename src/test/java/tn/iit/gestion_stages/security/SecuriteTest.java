@@ -3,8 +3,10 @@ package tn.iit.gestion_stages.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,6 +35,7 @@ import tn.iit.gestion_stages.service.*;
 class SecuriteTest {
 
     private static final String MOT_DE_PASSE = "motdepasse1";
+    private static final String FRONT = "http://localhost:3000";
 
     @Autowired private MockMvc mvc;
     @Autowired private EncadrantService encadrantService;
@@ -69,7 +72,6 @@ class SecuriteTest {
     @Test
     void sansConnexionToutEstFerme() throws Exception {
         mvc.perform(get("/stages")).andExpect(redirectedUrl("/connexion"));
-        mvc.perform(get("/app/index.html")).andExpect(redirectedUrl("/connexion"));
         mvc.perform(get("/api/stages")).andExpect(status().isUnauthorized());
     }
 
@@ -77,6 +79,31 @@ class SecuriteTest {
     void mauvaisMotDePasseRefuse() throws Exception {
         mvc.perform(avecJeton(post("/connexion")).param("email", ali.getEmail()).param("motDePasse", "faux"))
                 .andExpect(redirectedUrl("/connexion?erreur"));
+    }
+
+    // L'interface CSR est servie par Node : elle se connecte par l'API, sans redirection
+    @Test
+    void connexionDepuisLInterfaceCsr() throws Exception {
+        mvc.perform(avecJeton(post("/api/connexion")).header("Origin", FRONT)
+                        .param("email", ali.getEmail()).param("motDePasse", "faux"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Email ou mot de passe incorrect"));
+
+        MockHttpSession session = (MockHttpSession) mvc.perform(avecJeton(post("/api/connexion")).header("Origin", FRONT)
+                        .param("email", ali.getEmail()).param("motDePasse", MOT_DE_PASSE))
+                .andExpect(status().isNoContent())
+                .andReturn().getRequest().getSession(false);
+        mvc.perform(get("/api/moi").session(session)).andExpect(jsonPath("$.role").value("ENCADRANT"));
+    }
+
+    @Test
+    void corsAccepteSeulementNotreInterface() throws Exception {
+        mvc.perform(options("/api/stages").header("Origin", FRONT).header("Access-Control-Request-Method", "PUT"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", FRONT));
+        mvc.perform(options("/api/stages").header("Origin", "http://autre-site.example")
+                        .header("Access-Control-Request-Method", "PUT"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -1,4 +1,6 @@
 // Les appels HTTP vers l'API REST : le seul fichier qui utilise fetch
+// L'API est sur un autre serveur (Spring Boot) ; config.js donne son adresse
+import { API_URL } from './config.js';
 
 // Jeton CSRF : le serveur l'écrit dans un cookie, on le renvoie dans l'en-tête.
 // Un autre site ne peut pas lire ce cookie, donc il ne peut pas agir à notre place
@@ -8,24 +10,27 @@ function jetonCsrf() {
 }
 
 async function appeler(methode, chemin, corps) {
-    const options = { method: methode, headers: {} };
+    // include : envoie le cookie de session, même vers un autre serveur
+    const options = { method: methode, headers: {}, credentials: 'include' };
     if (methode !== 'GET') {
         options.headers['X-XSRF-TOKEN'] = jetonCsrf();
     }
-    if (corps !== undefined) {
+    if (corps instanceof URLSearchParams) {
+        options.body = corps; // formulaire de connexion
+    } else if (corps !== undefined) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(corps); // objet JavaScript -> texte JSON
     }
 
     let reponse;
     try {
-        reponse = await fetch('/api' + chemin, options);
+        reponse = await fetch(API_URL + '/api' + chemin, options);
     } catch {
-        throw { message: 'Le serveur ne répond pas', champs: {} };
+        throw { indisponible: true, message: 'Le serveur ne répond pas', champs: {} };
     }
 
-    if (reponse.status === 401) {
-        location.reload(); // session terminée : le serveur renvoie vers la page de connexion
+    if (reponse.status === 401 && chemin !== '/moi' && chemin !== '/connexion') {
+        location.reload(); // session terminée : retour au formulaire de connexion
         return new Promise(() => {}); // la page va changer, rien d'autre à faire
     }
     if (reponse.status === 204) {
@@ -36,7 +41,8 @@ async function appeler(methode, chemin, corps) {
         // fetch n'échoue pas sur 400, 404 ou 409 : on lance l'erreur nous-mêmes
         throw {
             statut: reponse.status,
-            message: donnees?.message ?? 'Erreur ' + reponse.status,
+            indisponible: reponse.status >= 500,
+            message: donnees?.message ?? 'Service momentanément indisponible',
             champs: donnees?.champs ?? {}
         };
     }
@@ -50,7 +56,11 @@ export const api = {
     delete: chemin => appeler('DELETE', chemin)
 };
 
+export const seConnecter = (email, motDePasse) =>
+    api.post('/connexion', new URLSearchParams({ email, motDePasse }));
+
 export async function seDeconnecter() {
-    await fetch('/deconnexion', { method: 'POST', headers: { 'X-XSRF-TOKEN': jetonCsrf() } });
-    location.href = '/connexion?deconnexion';
+    await api.post('/deconnexion');
+    location.hash = '';
+    location.reload();
 }
